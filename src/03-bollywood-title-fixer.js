@@ -30,5 +30,38 @@
  *   // => "Dil ka Kya Kare"
  */
 export function fixBollywoodTitle(title) {
-  // Your code here
+  
+  if (typeof title != 'string' || title.trim().length === 0) {
+    return ""
+  }
+
+  let cleanTitle = title.trim().replace(/\s+/g, ' ')
+  const exception = [
+    "ka",
+    "ki",
+    "ke",
+    "se",
+    "aur",
+    "ya",
+    "the",
+    "of",
+    "in",
+    "a",
+    "an",
+  ];
+  
+
+  let words = cleanTitle.split(" ")
+  
+  let fixedWords = words.map((word, index) => {
+    let lowerWord = word.toLowerCase()
+
+    if (index === 0 || !exception.includes(lowerWord)) {
+      return lowerWord.charAt(0).toUpperCase() + lowerWord.slice(1)
+    }
+    return lowerWord;
+
+
+  }) 
+  return fixedWords.join(' ');
 }

@@ -39,5 +39,31 @@
  *   // => { baseAmount: 500, gstRate: 0, gstAmount: 0, totalAmount: 500 }
  */
 export function calculateGST(amount, category) {
-  // Your code here
+  if (!Number.isFinite(amount) || typeof amount!= 'number' || typeof category != "string" || amount <= 0 ) {
+    return null;
+  }
+
+  let GST = 0;
+
+  if (category.trim().toLowerCase() === "essential") {
+    GST = 0;
+  } else if (category.trim().toLowerCase() === "food") {
+    GST = 5;
+  } else if (category.trim().toLowerCase() === "standard") {
+    GST = 12;
+  } else if (category.trim().toLowerCase() === "electronics") {
+    GST = 18;
+  } else if (category.trim().toLowerCase() === "luxury") {
+    GST = 28;
+  } else {
+    return null;
+  }
+
+  let gstAmount = (amount * GST) / 100;
+  return {
+    baseAmount: amount,
+    gstRate: GST,
+    gstAmount: parseFloat(gstAmount.toFixed(2)),
+    totalAmount: parseFloat((amount + gstAmount).toFixed(2)),
+  };
 }

@@ -28,5 +28,16 @@
  *   // => "INVALID"
  */
 export function maskAadhaar(aadhaarNumber) {
-  // Your code here
+  if (typeof aadhaarNumber != "string" || aadhaarNumber.length != 12 || !/^\d+$/.test(aadhaarNumber))
+  {
+    return 'INVALID'
+  }
+  const last4Digits = aadhaarNumber.slice(8, 12)
+  
+  const first4Digits = 'X'.repeat(4);
+  const middle4Digits = 'X'.repeat(4);
+
+
+  return `${first4Digits}-${middle4Digits}-${last4Digits}`
+
 }
