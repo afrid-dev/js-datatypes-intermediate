@@ -32,14 +32,93 @@
  *
  * @example
  *   generateReportCard({ name: "Rahul", marks: { maths: 85, science: 92, english: 78 } })
- *   // => { name: "Rahul", totalMarks: 255, percentage: 85, grade: "A",
- *   //      highestSubject: "science", lowestSubject: "english",
- *   //      passedSubjects: ["maths", "science", "english"], failedSubjects: [],
- *   //      subjectCount: 3 }
+ *   / => { name: "Rahul", totalMarks: 255, percentage: 85, grade: "A",
+ *   /      highestSubject: "science", lowestSubject: "english",
+ *   /      passedSubjects: ["maths", "science", "english"], failedSubjects: [],
+ *   /      subjectCount: 3 }
  *
  *   generateReportCard({ name: "Priya", marks: { maths: 35, science: 28 } })
- *   // => { name: "Priya", totalMarks: 63, percentage: 31.5, grade: "F", ... }
+ *   / => { name: "Priya", totalMarks: 63, percentage: 31.5, grade: "F", ... }
  */
 export function generateReportCard(student) {
-  // Your code here
+   
+  if (typeof student != 'object' || student === null)
+  {
+    return null;
+  }
+  if  ( typeof student.name != 'string' || student.name.trim() === "") {
+    return null
+  }
+   if (typeof student.marks != "object" || student.marks === null) {
+     return null;
+   }
+  
+  const entries = Object.entries(student.marks)
+  const markvalues = Object.values(student.marks)
+  if (entries.length === 0) {
+    return null;
+  }
+
+  for (const mark of markvalues) {
+    if (typeof mark !== "number" || Number.isNaN(mark) || mark < 0 || mark > 100) {
+      return null;
+    }
+  }
+
+  const subjectCount = entries.length;
+  const totalMarks = markvalues.reduce((sum, mark) => sum + mark, 0)
+ const percentage =  parseFloat(((totalMarks/(subjectCount*100))*100).toFixed(2))
+ 
+  let grade = "F";
+  if (percentage >= 90) grade = "A+";
+  else if (percentage >= 80) grade = "A";
+  else if (percentage >= 70) grade = "B";
+  else if (percentage >= 60) grade = "C";
+  else if (percentage >= 40) grade = "D";
+
+
+let highestSubject = entries[0][0];
+let highestMark = entries[0][1];
+let lowestSubject = entries[0][0];
+let lowestMark = entries[0][1];
+const passedSubjects = [];
+  const failedSubjects = [];
+  
+
+  for (const entry of entries) {
+    const subject = entry[0];
+    const mark = entry[1]
+
+    if(mark > highestMark){
+      highestMark = mark;
+      highestSubject = subject;
+    }
+    if (mark < lowestMark) {
+      lowestMark = mark;
+      lowestSubject = subject;
+    }
+
+    if(mark >= 40){
+      passedSubjects.push(subject)
+    }
+    else {
+      failedSubjects.push(subject);
+    }
+
+  }
+  return {
+    name: student.name,
+    totalMarks,
+    percentage,
+    grade,
+    highestSubject,
+    lowestSubject,
+    passedSubjects,
+    failedSubjects,
+    subjectCount,
+  };
+
+
+
+  
 }
