@@ -62,5 +62,93 @@
  *   // => { isValid: false, errors: { name: "...", email: "...", ... } }
  */
 export function validateForm(formData) {
-  // Your code here
+  const errors = {};
+
+
+  const name = formData?.name;
+  if (
+    typeof name !== "string" ||
+    name.trim().length < 2 ||
+    name.trim().length > 50
+  ) {
+    errors.name = "Name must be 2-50 characters";
+  }
+
+
+
+  const email = formData?.email;
+  if (typeof email !== "string") {
+    errors.email = "Invalid email format";
+  } else {
+    const atIndex = email.indexOf("@");
+    const lastAtIndex = email.lastIndexOf("@");
+    const hasOneAt = atIndex !== -1 && atIndex === lastAtIndex;
+    const hasDotAfterAt = email.includes(".", atIndex + 1);
+
+    if (!hasOneAt || !hasDotAfterAt) {
+      errors.email = "Invalid email format";
+    }
+  }
+
+
+
+  const phone = formData?.phone;
+  let isValidPhone =
+    typeof phone === "string" &&
+    phone.length === 10 &&
+    ["6", "7", "8", "9"].includes(phone[0]);
+
+  if (isValidPhone) {
+    for (let i = 0; i < phone.length; i++) {
+      if (phone[i] < "0" || phone[i] > "9") {
+        isValidPhone = false;
+        break;
+      }
+    }
+  }
+  if (!isValidPhone) {
+    errors.phone = "Invalid Indian phone number";
+  }
+
+
+
+  let age = formData?.age;
+  if (typeof age === "string") {
+    age = parseInt(age, 10);
+  }
+  if (typeof age !== 'number' || isNaN(age) || !Number.isInteger(age) || age < 16 || age > 100 ) {
+    errors.age = "Age must be an integer between 16 and 100";
+  }
+
+
+
+  const pincode = formData?.pincode;
+  let isValidPincode = typeof pincode === "string" && pincode.length === 6 && !pincode.startsWith("0");
+  if (isValidPincode) {
+    for (let i = 0; i < pincode.length; i++){
+      if (pincode[i] < "0" || pincode[i] > "9") {
+        isValidPincode = false;
+        break;
+      }
+    }
+  }
+  if (!isValidPincode) {
+    errors.pincode = "Invalid Indian pincode";
+}
+
+  
+  const state = formData?.state ?? "";
+  if (typeof state !== 'string' || state.trim().length === 0) {
+    errors.state = "State is required";
+  }
+ 
+
+  if (!Boolean(formData?.agreeTerms)) {
+    errors.agreeTerms = "Must agree to terms"
+  }
+
+
+  const isValid = Object.keys(errors).length === 0;
+  return { isValid, errors };
+
 }
