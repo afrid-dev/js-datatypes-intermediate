@@ -47,5 +47,84 @@
  *   //      frequentContact: "Swiggy", allAbove100: false, hasLargeTransaction: true }
  */
 export function analyzeUPITransactions(transactions) {
-  // Your code here
+  if (!Array.isArray(transactions) || transactions.length === 0) {
+    return null;
+  }
+
+  const validTransactions = transactions.filter((txn) => {
+    return (
+      txn &&
+      typeof txn.amount === "number" &&
+      Number.isFinite(txn.amount) &&
+      txn.amount > 0 &&
+      (txn.type === "credit" || txn.type === "debit")
+    );
+  });
+
+  if (validTransactions.length === 0) {
+    return null;
+  }
+
+  const totalCredit = validTransactions
+    .filter((txn) => txn.type === "credit")
+    .reduce((sum, txn) => sum + txn.amount, 0);
+  const totalDebit = validTransactions
+    .filter((txn) => txn.type === "debit")
+    .reduce((sum, txn) => sum + txn.amount, 0);
+
+  const netBalance = totalCredit - totalDebit;
+  const transactionCount = validTransactions.length;
+  const totalAmount = validTransactions.reduce(
+    (sum, txn) => sum + txn.amount,
+    0,
+  );
+  const avgTransaction = Math.round(totalAmount / transactionCount);
+
+  const highestTransaction = validTransactions.reduce((highest, txn) => {
+    return txn.amount > highest.amount ? txn : highest;
+  }, validTransactions[0]);
+
+  const categoryBreakdown = validTransactions.reduce((acc, txn) => {
+    acc[txn.category] = (acc[txn.category] || 0) + txn.amount;
+    return acc;
+  }, {});
+
+  const contactCounts = validTransactions.reduce((acc, txn) => {
+    acc[txn.to] = (acc[txn.to] || 0) + 1;
+    return acc;
+  }, {});
+
+
+
+  let frequentContact = validTransactions[0].to;
+  let maxCount = 0
+  
+  for (const [contact, count] of Object.entries(contactCounts)) {
+    if (count > maxCount) {
+      maxCount = count;
+      frequentContact = contact;
+    }
+  }
+
+  const allAbove100 = validTransactions.every((txn) => txn.amount > 100);
+  const hasLargeTransaction = validTransactions.some((txn) => txn.amount >= 5000);
+
+
+  return {
+    totalCredit,
+    totalDebit,
+    netBalance,
+    transactionCount,
+    avgTransaction,
+    hasLargeTransaction,
+    categoryBreakdown,
+    frequentContact,
+    allAbove100,
+    highestTransaction
+  }
+
+
+
+
+  
 }
